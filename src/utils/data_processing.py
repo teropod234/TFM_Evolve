@@ -7,6 +7,7 @@ import pdfplumber
 ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = ROOT / "src" / "data" / "raw"
 CLEAN_DIR = ROOT / "src" / "data" / "clean"
+SILVER_DIR = ROOT / "src" / "data" / "silver"
 
 # Índices de las celdas en la tabla del PDF de INVERCO
 COLS = {
@@ -171,3 +172,44 @@ def transform_pdfs_to_csv(raw_dir=None, clean_dir=None):
     for pdf in sorted(raw_dir.glob("*.pdf")):
         salidas.append(transform_pdf_to_csv(pdf, clean_dir / f"{pdf.stem}.csv"))
     return salidas
+
+
+def _plazo(categoria):
+    if not isinstance(categoria, str):
+        return None
+    if "corto" in categoria.lower():
+        return "corto"
+    return "largo"
+
+
+def juntar_csvs(clean_dir=None, salida=None):
+    """Junta todos los CSV de clean en una sola tabla (silver)."""
+    clean_dir = Path(clean_dir) if clean_dir else CLEAN_DIR
+    salida = Path(salida) if salida else SILVER_DIR / "planes.csv"
+
+    tablas = []
+    for csv in sorted(clean_dir.glob("*.csv")):
+        df = pd.read_csv(csv)
+        df["plazo"] = df["categoria"].apply(_plazo)
+        tablas.append(df)
+
+    todo = pd.concat(tablas, ignore_index=True)
+    salida.parent.mkdir(parents=True, exist_ok=True)
+    todo.to_csv(salida, index=False, encoding="utf-8-sig")
+    return salida
+
+
+def filtrar_planes(df, banco=None, plazo=None, rentabilidad_min=None):
+    """Filtra por las 3 preguntas que sí podemos responder con INVERCO."""
+    out = df.copy()
+
+    if banco:
+        out = out[out["grupo_financiero"].str.contains(banco, case=False, na=False)]
+
+    if plazo:
+        out = out[out["plazo"] == plazo]
+
+    if rentabilidad_min is not None:
+        out = out[out["rentabilidad_1_anio"] >= rentabilidad_min]
+
+    return out.sort_values("rentabilidad_1_anio", ascending=False)
