@@ -21,7 +21,8 @@ df = load_data(ruta)
 bancos = ["Todos"] + sorted(df["grupo_financiero"].dropna().unique().tolist())
 
 banco = st.selectbox("¿Qué banco utilizas actualmente?", bancos)
-plazo = st.selectbox("¿A qué plazo te gustaría invertir?", ["Todos", "corto", "largo"])
+# plazo = st.selectbox("¿A qué plazo te gustaría invertir?", ["Todos", "corto", "largo"])
+plazo = st.selectbox("¿A qué plazo te gustaría invertir?", ["Todos", "corto", "largo", "garantizado"])
 rent = st.number_input("¿Qué rentabilidad mínima quieres a 1 año (%)?", value=0.0, step=0.5)
 
 resultado = filtrar_planes(
@@ -42,4 +43,6 @@ columnas = [
 ]
 
 st.write(f"{len(resultado)} planes")
+if resultado.empty:
+    st.info("No hay planes con esos filtros. Prueba a bajar la rentabilidad mínima.")
 st.dataframe(resultado[columnas], use_container_width=True)

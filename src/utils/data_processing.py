@@ -51,7 +51,7 @@ def preprocess_data(data):
 
 
 def _texto(valor):
-    if valor is None:
+    if valor is None or pd.isna(valor):
         return None
     t = " ".join(str(valor).split())
     return t or None
@@ -174,12 +174,108 @@ def transform_pdfs_to_csv(raw_dir=None, clean_dir=None):
     return salidas
 
 
+# def _plazo(categoria):
+#     if not isinstance(categoria, str):
+#         return None
+#     if "corto" in categoria.lower():
+#         return "corto"
+#     return "largo"
+
+
 def _plazo(categoria):
+    # Antes todo lo que no era "corto" caía en "largo" y los garantizados
+    # aparecían mal clasificados. Ahora se distinguen.
     if not isinstance(categoria, str):
         return None
-    if "corto" in categoria.lower():
+
+    texto = categoria.lower()
+    if "garantiz" in texto:
+        return "garantizado"
+    if "corto" in texto:
         return "corto"
     return "largo"
+
+
+MESES = {
+    "enero": 1,
+    "febrero": 2,
+    "marzo": 3,
+    "abril": 4,
+    "mayo": 5,
+    "junio": 6,
+    "julio": 7,
+    "agosto": 8,
+    "septiembre": 9,
+    "octubre": 10,
+    "noviembre": 11,
+    "diciembre": 12,
+}
+
+
+def _fecha(valor):
+    """Pasa '31 de octubre del 2026' a fecha. Si no encaja, NaT."""
+    if isinstance(valor, pd.Timestamp):
+        return valor
+
+    t = _texto(valor)
+    if t is None:
+        return pd.NaT
+
+    m = re.match(r"(\d{1,2}) de (\w+) del (\d{4})", t)
+    if not m or m.group(2).lower() not in MESES:
+        # Por si la fecha ya viene en formato ISO (silver ya limpia).
+        return pd.to_datetime(t, errors="coerce")
+
+    return pd.Timestamp(int(m.group(3)), MESES[m.group(2).lower()], int(m.group(1)))
+
+
+def limpiar_planes(df):
+    """Limpia la tabla: textos, fecha, tipos y duplicados. No imputa nulos."""
+    out = df.copy()
+
+    textos = [
+        "nombre_plan",
+        "nombre_fondo",
+        "grupo_financiero",
+        "categoria",
+        "titulo",
+        "fuente_pdf",
+        "plazo",
+    ]
+    for col in textos:
+        if col in out.columns:
+            out[col] = out[col].apply(_texto)
+
+    if "fecha_informe" in out.columns:
+        out["fecha_informe"] = out["fecha_informe"].apply(_fecha)
+
+    # Todas las columnas que no son texto deberían ser numéricas.
+    for col in out.columns:
+        if col not in textos and col != "fecha_informe":
+            out[col] = pd.to_numeric(out[col], errors="coerce")
+
+    if "posicion" in out.columns:
+        out["posicion"] = out["posicion"].astype("Int64")
+
+    out = out.drop_duplicates()
+    out["plazo"] = out["categoria"].apply(_plazo)
+    return out
+
+
+def validar_planes(df):
+    """Controles básicos para comparar antes y después de limpiar."""
+    rent = pd.to_numeric(df["rentabilidad_1_anio"], errors="coerce")
+    importes = df[["cuenta_posicion", "participes", "beneficiarios"]]
+
+    return {
+        "filas": int(len(df)),
+        "columnas": int(df.shape[1]),
+        "duplicados_exactos": int(df.duplicated().sum()),
+        "nulos_totales": int(df.isna().sum().sum()),
+        "rentabilidad_1_anio_nula": int(rent.isna().sum()),
+        "rentabilidad_fuera_rango": int(((rent < -100) | (rent > 100)).sum()),
+        "importes_negativos": int((importes < 0).any(axis=1).sum()),
+    }
 
 
 def juntar_csvs(clean_dir=None, salida=None):

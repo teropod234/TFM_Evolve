@@ -16,3 +16,14 @@
 ## Propuestas
 
 Las tres ideas y sus fichas están recogidas en [00_ideas.md](docs/entregas/00_ideas.md).
+
+## Actividad 1
+
+Entrega y análisis de fuentes: [01_python.md](docs/entregas/01_python.md).
+
+- Guía de datos y variables: [src/data/README.md](src/data/README.md).
+- Pipeline: `uv run python -m src.scripts.data_processing`.
+- EDA por consola: `uv run python -m src.scripts.eda_planes`.
+- App con comparador y página de EDA: `uv run streamlit run src/frontend/app.py`.
+
+La comparación antes/después se guarda en [docs/evidencias/antes_despues.md](docs/evidencias/antes_despues.md) al ejecutar el pipeline.
