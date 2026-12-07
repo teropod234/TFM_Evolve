@@ -45,4 +45,4 @@ columnas = [
 st.write(f"{len(resultado)} planes")
 if resultado.empty:
     st.info("No hay planes con esos filtros. Prueba a bajar la rentabilidad mínima.")
-st.dataframe(resultado[columnas], use_container_width=True)
+st.dataframe(resultado[columnas], width="stretch")

@@ -1,4 +1,7 @@
-"""EDA sencillo de la muestra silver de planes de pensiones."""
+"""EDA sencillo de la muestra silver de planes de pensiones.
+
+    Execute: 'uv run python -m src.scripts.eda_planes'
+"""
 
 from src.utils.data_processing import SILVER_DIR, load_data, validar_planes
 
