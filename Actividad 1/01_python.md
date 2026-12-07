@@ -8,7 +8,7 @@ Ya tenemos una muestra de planes del sistema individual, con rentabilidades, par
 
 ## Fuente: INVERCO, fondos de pensiones
 
-- **Origen y acceso:** INVERCO, [estadística de fondos de pensiones](https://www.inverco.es/temas-estadistica/fondos-de-pensiones/). Descarga manual de informes PDF y CSV asociados; los ficheros usados están en `src/data/raw/PSIoctubre26/`. Muestra con fecha de informe 31 de octubre de 2026.
+- **Origen y acceso:** INVERCO, [estadística de fondos de pensiones](https://www.inverco.es/temas-estadistica/fondos-de-pensiones/) e [IIC Nacionales](https://www.inverco.es/temas-estadistica/iic-nacionales/). Probando dos metodos, descarga manual de informes PDF para los fondos de pensiones y de ZIP con los CSV para los IIC Nacionales; los ficheros de Fondos de Pensiones usados están en `src/data/raw/PSIoctubre26/` y los de IIC en `datos_bronze/`. Muestra con fecha de informe 31 de octubre de 2026.
 - **Repetición:** descargar los informes de la misma sección, conservar los PDF en `src/data/raw/` y ejecutar los pasos descritos en [`src/data/README.md`](../../src/data/README.md).
 - **Condiciones de uso:** la página identifica a INVERCO como proveedor, pero no se ha localizado en el material descargado una licencia explícita que autorice redistribuir los ficheros o republicar tablas. Por prudencia, no se afirma que la redistribución esté permitida; antes de publicar los datos completos o muestras se debe confirmar con INVERCO. La transformación para análisis local queda documentada.
 - **Privacidad:** los registros describen planes y agregados, no personas físicas. No se incorporan respuestas personales del cuestionario a esta fuente. No hay credenciales.
