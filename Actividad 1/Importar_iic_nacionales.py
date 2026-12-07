@@ -98,3 +98,24 @@ with sqlite3.connect(ruta_sql) as conexion:
     )
 
 print(f"Base de datos exportada a: {ruta_sql}")
+
+# Número de filas y columnas
+filas, columnas = df_completo.shape
+print(f"Número de filas: {filas}")
+print(f"Número de columnas: {columnas}")
+
+# Tipos de datos y valores ausentes por columna
+resumen = pd.DataFrame({
+    "tipo_dato": df_completo.dtypes.astype(str),
+    "valores_ausentes": df_completo.isna().sum(),
+    "porcentaje_ausentes": (
+        df_completo.isna().mean() * 100
+    ).round(2)
+})
+
+print("\nResumen por columna:")
+print(resumen)
+
+# Número de filas duplicadas
+duplicados = df_completo.duplicated().sum()
+print(f"\nFilas duplicadas: {duplicados}")
