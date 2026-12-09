@@ -1,5 +1,3 @@
-## DESCARGA DE LOS ARCHIVOS DESDE LA WEB DE INVERCO
-
 from io import BytesIO
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -12,7 +10,7 @@ url_zip = (
 )
 
 carpeta_descarga = Path(
-    r"C:\Users\twist\Desktop\Máster en Data Science\TFM\TFM_Evolve\Actividad 1\datos_bronze"
+    r"C:\Users\twist\Desktop\Máster en Data Science\TFM\datos_inverco"
 )
 carpeta_descarga.mkdir(parents=True, exist_ok=True)
 
@@ -56,14 +54,18 @@ with ZipFile(ruta_zip, "r") as archivo_zip:
                 BytesIO(contenido),
                 sep=";",
                 encoding="utf-8-sig",
-                header=1
+                header=1,
+                thousands=".",
+                decimal=","
             )
         except UnicodeDecodeError:
             df = pd.read_csv(
                 BytesIO(contenido),
                 sep=";",
                 encoding="cp1252",
-                header=1
+                header=1,
+                thousands=".",
+                decimal=","
             )
 
         df = df.iloc[:-2].reset_index(drop=True)
@@ -73,31 +75,50 @@ with ZipFile(ruta_zip, "r") as archivo_zip:
 print(f"DataFrames cargados: {len(dataframes)}")
 print(list(dataframes.keys()))
 
-######Unirlos todos en una sola tabla
+##Unirlos todos en una sola tabla
 
 df_completo = pd.concat(dataframes.values(), ignore_index=True)
 
 print(df_completo.head())
 print(df_completo.shape)
 
-## Exportar a sql
+print("Dimensiones:", df_completo.shape)
 
-import sqlite3
+renombrar_columnas = {
+    "Ranking": "ranking",
+    "ISIN": "isin",
+    "Número CNMV": "numero_cnmv",
+    "Nombre del Fondo": "nombre_fondo",
+    "V. Liquidat": "valor_liquidativo",
+    "Rentabilidad mes": "rentabilidad_mes",
+    "Rentabilidad año": "rentabilidad_anio",
+    "Rent. 1 año": "rentabilidad_1_anio",
+    "Rent. 3 años": "rentabilidad_3_anios",
+    "Rent. 5 años": "rentabilidad_5_anios",
+    "Rent. 10 años": "rentabilidad_10_anios",
+    "Rent. 15 años": "rentabilidad_15_anios",
+    "Rent. 20 años": "rentabilidad_20_anios",
+    "Rent. 25 años": "rentabilidad_25_anios",
+    "Partícipes": "participes",
+    "Suscripciones": "suscripciones",
+    "Suscripciones año": "suscripciones_anio",
+    "Reembolsos": "reembolsos",
+    "Reembolsos año": "reembolsos_anio",
+    "Suscripciones netas": "suscripciones_netas",
+    "Suscripciones netas año": "suscripciones_netas_anio",
+    "Patrimonio": "patrimonio",
+    "Var. patrimonio mes": "variacion_patrimonio_mes",
+    "Var. patrimonio año": "variacion_patrimonio_anio",
+    "Grupo Financiero": "grupo_financiero",
+    "Código gestora": "codigo_gestora",
+    "Nombre gestora": "nombre_gestora",
+    "tipo": "tipo_fondo",
+}
 
-ruta_sql = (
-    r"C:\Users\twist\Desktop\Máster en Data Science\TFM\TFM_Evolve\Actividad 1"
-    r"\iic_nacionales.db"
-)
+df_completo = df_completo.rename(columns=renombrar_columnas)
 
-with sqlite3.connect(ruta_sql) as conexion:
-    df_completo.to_sql(
-        name="fondos",
-        con=conexion,
-        if_exists="replace",
-        index=False
-    )
+print(df_completo.columns.tolist())
 
-print(f"Base de datos exportada a: {ruta_sql}")
 
 # Número de filas y columnas
 filas, columnas = df_completo.shape
