@@ -872,6 +872,8 @@ sdist = { url = "https://files.pythonhosted.org/packages/7f/20/d6490a27b49859073
 wheels = [
     { url = "https://files.pythonhosted.org/packages/4a/eb/f12286b0b5c30e3fd8e45ca47f05a6cd14cb6e583d04ef4409974a17d371/streamlit-1.66.1-py3-none-any.whl", hash = "sha256:29607190a589fe1fa9bd7e154635d335d47dc09b4010c6cc273daa6e4430ee31", size = 10364948, upload-time = "2026-10-21T17:02:55.973Z" },
 ]
+revision = 5
+requires-python = ">=3.14"
 
 [[package]]
 name = "tfm-evolve"
